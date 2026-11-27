@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Central de Eventos do ICET</title>
+  <meta name="theme-color" content="#0d3049">
+  <meta name="description" content="Programação e inscrições nos eventos acadêmicos presenciais e gratuitos do ICET.">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#/eventos" aria-label="Central de Eventos do ICET, início">
+        <span class="brand-mark" aria-hidden="true"><b></b><b></b><b></b><b></b></span>
+        <span>Central de Eventos<small>ICET · UFAM</small></span>
+      </a>
+      <nav id="navigation" aria-label="Navegação principal"></nav>
+    </div>
+  </header>
+  <div id="notice" class="notice global-notice" role="status" hidden></div>
+  <main id="conteudo" tabindex="-1" aria-busy="true">
+    <p class="loading">Carregando a Central de Eventos…</p>
+  </main>
+  <footer class="site-footer"><span>Central de Eventos do ICET</span><span>Horários de Manaus · UTC−4</span></footer>
+  <dialog id="confirmation" aria-labelledby="confirmation-title">
+    <form method="dialog">
+      <h2 id="confirmation-title"></h2>
+      <p id="confirmation-message"></p>
+      <label id="confirmation-reason" hidden>Motivo (opcional)<textarea name="motivo" maxlength="500" rows="3"></textarea></label>
+      <div class="actions"><button value="voltar" class="button secondary">Voltar</button><button value="confirmar" class="button danger" id="confirmation-submit">Confirmar</button></div>
+    </form>
+  </dialog>
+  <noscript><p class="notice">Ative o JavaScript para consultar os eventos e acessar sua conta.</p></noscript>
+</body>
+</html>
