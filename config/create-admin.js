@@ -1,6 +1,6 @@
 const { randomUUID } = require('node:crypto');
 const { HttpError, normalizeEmail } = require('../utils/http');
-const { hashPassword } = require('../microservices/auth/password');
+const { hashPassword } = require('../modules/auth/password');
 
 async function createAdmin(database, { nome, email, senha }) {
   if (typeof nome !== 'string' || !nome.trim() || nome.trim().length > 120

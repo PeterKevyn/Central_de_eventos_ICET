@@ -178,7 +178,7 @@ Usar `{ "erro": { "codigo": "...", "mensagem": "..." } }`. Validação de campo 
 
 - `config/migrations/` contém migrações nesta ordem de dependência: usuários e sessões, eventos e atividades, inscrições e histórico, índices.
 - `db.js` fornece o pool de conexões e o executor de transações utilizado pelos serviços.
-- `microservices/auth/`, `usuarios/`, `eventos/`, `atividades/` e `inscricoes/` concentram rotas, validação e persistência por domínio.
+- `modules/auth/`, `usuarios/`, `eventos/`, `atividades/` e `inscricoes/` concentram rotas, validação e persistência por domínio.
 - `server.js` registra a API em `/api/v1` e serve a interface de `public/`.
 
 Os cenários de aceite da seção 10 de [DOCUMENTACAO.md](DOCUMENTACAO.md) orientam a futura verificação. Confirmar especialmente a disputa simultânea da última vaga, o conflito de um aluno entre eventos, a preservação do histórico e o acesso restrito ao titular ou organizador responsável.

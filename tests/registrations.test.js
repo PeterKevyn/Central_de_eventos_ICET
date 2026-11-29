@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const { prepareDatabase } = require('../test-support/database');
 const { createApp } = require('../app');
-const { hashPassword } = require('../microservices/auth/password');
-const { expireWaiting } = require('../microservices/inscricoes/service');
+const { hashPassword } = require('../modules/auth/password');
+const { expireWaiting } = require('../modules/inscricoes/service');
 
 test('inscrições concorrentes, fila, cancelamento, notificações e relatórios', async () => {
   const database = await prepareDatabase();

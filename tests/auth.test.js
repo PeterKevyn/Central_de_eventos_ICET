@@ -3,8 +3,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createApp } = require('../app');
 const { createAdmin } = require('../config/create-admin');
-const { tokenHash } = require('../microservices/auth/service');
-const { createVerificationMailer } = require('../microservices/auth/mail');
+const { tokenHash } = require('../modules/auth/service');
+const { createVerificationMailer } = require('../modules/auth/mail');
 const { HttpError } = require('../utils/http');
 
 test('cadastro, sessões, autorização administrativa e ativação por e-mail', async () => {

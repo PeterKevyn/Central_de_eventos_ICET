@@ -2,8 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const { prepareDatabase } = require('../test-support/database');
-const { createAuthService } = require('../microservices/auth/service');
-const { authorizeOrganizer } = require('../microservices/admin/service');
+const { createAuthService } = require('../modules/auth/service');
+const { authorizeOrganizer } = require('../modules/admin/service');
 
 test('código org123 exige autorização e fica desativado com SMTP ou em produção', async () => {
   const database = await prepareDatabase();

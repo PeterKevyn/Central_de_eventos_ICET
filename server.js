@@ -1,7 +1,7 @@
 const config = require('./config');
 const database = require('./db');
 const { createApp } = require('./app');
-const { startQueueMaintenance } = require('./microservices/inscricoes/maintenance');
+const { startQueueMaintenance } = require('./modules/inscricoes/maintenance');
 
 const app = createApp({ database, config });
 

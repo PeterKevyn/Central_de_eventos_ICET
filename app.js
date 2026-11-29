@@ -1,11 +1,11 @@
 const path = require('node:path');
 const express = require('express');
 const cookieParser = require('cookie-parser');
-const { createAuthService } = require('./microservices/auth/service');
-const { createEventRouter } = require('./microservices/eventos/routes');
-const { createRegistrationRouter } = require('./microservices/inscricoes/routes');
-const { createAuthRouter } = require('./microservices/auth/routes');
-const { createVerificationMailer } = require('./microservices/auth/mail');
+const { createAuthService } = require('./modules/auth/service');
+const { createEventRouter } = require('./modules/eventos/routes');
+const { createRegistrationRouter } = require('./modules/inscricoes/routes');
+const { createAuthRouter } = require('./modules/auth/routes');
+const { createVerificationMailer } = require('./modules/auth/mail');
 const { HttpError } = require('./utils/http');
 
 function createApp({ database, config, sendVerification = createVerificationMailer(config) }) {

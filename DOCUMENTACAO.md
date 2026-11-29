@@ -161,7 +161,7 @@ A imagem mostra as pastas `config`, `microservices`, `node_modules`, `public` e 
 central de eventos ICET/
 ├── config/                      # Configurações específicas e migrações
 │   └── migrations/              # Evolução versionada do banco (sugerido)
-├── microservices/               # Módulos de negócio da API
+├── modules/               # Módulos de negócio da API
 │   ├── auth/                    # Autenticação e autorização
 │   ├── usuarios/                # Contas e perfis
 │   ├── eventos/                 # Gestão e consulta de eventos
@@ -188,11 +188,11 @@ central de eventos ICET/
 - `server.js`: inicializar a aplicação, registrar middleware, arquivos estáticos e rotas; não concentrar regras de negócio.
 - `config.js`: carregar e validar variáveis de ambiente; importar configurações específicas de `config/`, sem duplicar valores.
 - `db.js`: disponibilizar conexão PostgreSQL e transações; receber configuração de `config.js`.
-- `microservices/<modulo>/`: separar rotas, controladores, serviços e repositórios conforme a complexidade; serviços aplicam regras, repositórios executam consultas parametrizadas.
+- `modules/<modulo>/`: separar rotas, controladores, serviços e repositórios conforme a complexidade; serviços aplicam regras, repositórios executam consultas parametrizadas.
 - `public/`: conter páginas, estilos e JavaScript da interface; comunicar-se com a API sem acessar diretamente o banco.
 - `utils/`: conter apenas elementos compartilhados, como validação e tratamento de erros; regras específicas ficam nos módulos.
 
-O nome `microservices/` é preservado para seguir a imagem. A proposta inicial é executar os módulos em uma única aplicação Express, com um PostgreSQL. A pasta, por si só, não define serviços independentes; separação em processos, redes ou bancos distintos exigiria uma decisão arquitetural adicional.
+A pasta `modules/` reúne os módulos de negócio executados em uma única aplicação Express com PostgreSQL. Essa organização corresponde a um monólito modular; serviços independentes exigiriam uma decisão arquitetural adicional.
 
 ## 9. Modelo de dados conceitual sugerido
 

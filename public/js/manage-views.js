@@ -109,7 +109,7 @@ function textField(name, label, value, max, required = true) {
 }
 
 function dateField(name, label, value) {
-  return '<label>' + label + '<input type="datetime-local" step="1" name="' + name + '" value="' + e(localInput(value)) + '" required></label>';
+  return '<label>' + label + '<input type="datetime-local" step="60" min="0001-01-01T00:00" max="9999-12-31T23:59" name="' + name + '" value="' + e(localInput(value).slice(0, 16)) + '" required></label>';
 }
 
 export async function editorView({ params, signal, activity = false, editing = false }) {
