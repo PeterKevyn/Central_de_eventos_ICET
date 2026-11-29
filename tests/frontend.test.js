@@ -114,9 +114,12 @@ test('histórico oferece acesso aos inscritos e mantém a navegação de retorno
         result = { dados: [activity], paginacao: { pagina: 1, limite: 20, total: 1 } };
       }
       if (url.includes('/inscricoes')) {
+        const search = new URL(url, 'http://localhost').searchParams;
+        const state = search.get('estado');
+        const page = Number(search.get('pagina'));
         result = {
-          dados: [{ id: 'inscricao', aluno: { id: 'aluno', nome: 'Pessoa' }, estado: 'cancelada', criado_em: event.inicio_em }],
-          paginacao: { pagina: 2, limite: 20, total: 45 },
+          dados: [{ aluno: { id: 'aluno', nome: 'Pessoa ' + state }, estado: state, criado_em: event.inicio_em }],
+          paginacao: { pagina: page, limite: 20, total: state === 'em_espera' ? 45 : 1 },
         };
       }
       return new Response(JSON.stringify(result), { headers: { 'Content-Type': 'application/json' } });
@@ -125,10 +128,12 @@ test('histórico oferece acesso aos inscritos e mantém a navegação de retorno
     assert.match(historical.html, /Consultar inscritos/);
     assert.match(historical.html, /estado=todas&amp;historico=1/);
     assert.doesNotMatch(historical.html, /data-action=|\/editar/);
-    const roster = await rosterView({ params: [event.id, activity.id], query: new URLSearchParams('historico=1&estado=todas&pagina=2') });
+    const roster = await rosterView({ params: [event.id, activity.id], query: new URLSearchParams('historico=1&estado=todas&pagina_em_espera=2') });
     assert.match(roster.html, /Voltar ao histórico do evento/);
     assert.match(roster.html, /#\/organizador\/historico\/eventos\/evento-teste/);
-    assert.match(roster.html, /estado=todas&amp;historico=1&amp;pagina=3/);
+    assert.match(roster.html, /Inscrições confirmadas \(1\).*Pessoa confirmada.*Lista de espera \(45\).*21º.*Pessoa em_espera/s);
+    assert.match(roster.html, /historico=1&amp;estado=todas&amp;pagina_em_espera=3/);
+    assert.match(roster.html, /Inscrições canceladas \(1\).*Pessoa cancelada/s);
   } finally {
     global.fetch = originalFetch;
   }

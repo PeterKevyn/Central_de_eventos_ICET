@@ -43,9 +43,26 @@ Execute `npm.cmd test`. Por padrão, a suíte usa um banco em memória e inicia 
 
 ## Administração
 
-Para criar uma conta administrativa, defina `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` no ambiente e execute `npm.cmd run admin:create` após aplicar as migrações. Use um e-mail que ainda não esteja cadastrado.
+Após aplicar as migrações, abra o PowerShell na pasta que contém o `package.json` e execute o bloco abaixo. Informe um e-mail que ainda não esteja cadastrado e uma senha de 6 a 12 caracteres. A senha fica oculta durante a digitação.
+
+```powershell
+try {
+    $env:ADMIN_NAME = Read-Host 'Nome do administrador'
+    $env:ADMIN_EMAIL = Read-Host 'E-mail do administrador'
+    $senhaAdmin = Read-Host 'Senha (6 a 12 caracteres)' -AsSecureString
+    $env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $senhaAdmin).Password
+    npm.cmd run admin:create
+} finally {
+    Remove-Item Env:ADMIN_NAME, Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD -ErrorAction SilentlyContinue
+    Remove-Variable senhaAdmin -ErrorAction SilentlyContinue
+}
+```
+
+Quando o terminal exibir `Conta administrativa criada.`, entre na Central com o e-mail e a senha informados.
 
 A ativação do perfil de organizador depende de autorização administrativa. Para enviar o código de ativação por e-mail, configure `SMTP_HOST`, `SMTP_PORT` e `MAIL_FROM` no `.env`. Se o servidor exigir autenticação, preencha também `SMTP_USER` e `SMTP_PASSWORD`.
+
+Em **Administração → E-mails que autorizei**, cada administrador consulta e revoga suas próprias autorizações. Revogar uma autorização pendente invalida a ativação. Se já estiver ativa, a conta volta ao perfil de aluno e suas sessões são encerradas. Os eventos e inscrições existentes são preservados.
 
 ## Documentação do projeto
 

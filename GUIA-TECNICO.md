@@ -119,6 +119,7 @@ O organizador pode consultar os registros preservados por `GET /organizador/hist
 | Conta, visitante | `POST /auth/cadastro` | Cria um aluno com nome, e-mail normalizado e hash de senha. |
 | Sessão, visitante ou usuário conectado | `POST /auth/login` · `GET /auth/me` · `POST /auth/logout` | O login cria a sessão e envia o cookie. A consulta recupera a conta atual. O logout exclui a sessão e limpa o cookie. |
 | Autorização, administrador | `POST /admin/organizadores` | Registra a autorização por e-mail. Devolve 201 quando criada e 200 quando já existe. |
+| Autorizações próprias, administrador | `GET /admin/organizadores` · `DELETE /admin/organizadores/:email` | Lista e-mails com data e situação. Revogar remove a autorização e, se já ativada, restaura o perfil de aluno e encerra suas sessões na mesma transação. |
 | Ativação, aluno autorizado | `POST /auth/organizador/solicitar-verificacao` · `POST /auth/organizador/confirmar-email` | Solicita verificação e confirma o código. A confirmação atualiza o perfil e a autorização e invalida as sessões anteriores. |
 | Inscrição, aluno | `POST /eventos/:eventoId/atividades/:atividadeId/inscricoes` | Cria uma inscrição para o aluno da sessão. O serviço verifica prazos, duplicidade, conflito de horário e disponibilidade. O estado pode ser confirmada ou em espera. |
 | Inscrições próprias, aluno | `GET /me/inscricoes` · `GET /me/inscricoes/:inscricaoId` | Lista ou detalha as inscrições do titular. |

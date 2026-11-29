@@ -18,7 +18,8 @@ export const labels = {
 export const badge = (state) => '<span class="badge ' + escape(state) + '">' + escape(labels[state] || state) + '</span>';
 export const vacancies = (activity) => activity.capacidade === null
   ? 'Sem limite de participantes'
-  : activity.vagas_disponiveis === 0 ? 'Vagas preenchidas · lista de espera' : activity.vagas_disponiveis + ' vagas disponíveis';
+  : 'Vagas ' + activity.capacidade + '/' + (activity.capacidade - activity.vagas_disponiveis) +
+    (activity.vagas_disponiveis === 0 ? ' · lista de espera' : '');
 export const link = (url, text, style = 'secondary') => '<a class="button ' + style + '" href="#' + escape(url) + '">' + escape(text) + '</a>';
 export const back = (url, text) => '<a class="back" href="#' + escape(url) + '">' + escape(text) + '</a>';
 export const empty = (title, text, action = '') => '<div class="empty"><h2>' + escape(title) + '</h2><p class="muted">' + escape(text) + '</p>' + (action ? '<div class="actions">' + action + '</div>' : '') + '</div>';
@@ -26,19 +27,19 @@ export const heading = (title, sub = '', eyebrow = '') => '<div class="page-head
   (eyebrow ? '<p class="eyebrow">' + escape(eyebrow) + '</p>' : '') +
   '<h1>' + escape(title) + '</h1>' + (sub ? '<p class="sub">' + escape(sub) + '</p>' : '') + '</div>';
 
-export function pageLink(route, query, page) {
+export function pageLink(route, query, page, pageKey = 'pagina') {
   const params = new URLSearchParams(query);
-  params.set('pagina', page);
+  params.set(pageKey, page);
   return route + '?' + params.toString();
 }
 
-export function pager(pagination, route, query = {}) {
+export function pager(pagination, route, query = {}, pageKey = 'pagina') {
   const { pagina, limite, total } = pagination;
   if (!total) return '';
   return '<div class="pager"><p class="meta">' + Math.min((pagina - 1) * limite + 1, total) + '–' +
     Math.min(pagina * limite, total) + ' de ' + total + '</p><div class="actions">' +
-    (pagina > 1 ? link(pageLink(route, query, pagina - 1), 'Página anterior') : '') +
-    (pagina * limite < total ? link(pageLink(route, query, pagina + 1), 'Próxima página') : '') + '</div></div>';
+    (pagina > 1 ? link(pageLink(route, query, pagina - 1, pageKey), 'Página anterior') : '') +
+    (pagina * limite < total ? link(pageLink(route, query, pagina + 1, pageKey), 'Próxima página') : '') + '</div></div>';
 }
 
 export function localInput(value) {

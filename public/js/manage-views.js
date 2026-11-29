@@ -160,25 +160,50 @@ export async function editorView({ params, signal, activity = false, editing = f
   };
 }
 
+const rosterGroups = [
+  { state: 'confirmada', title: 'Inscrições confirmadas', emptyText: 'Nenhuma inscrição confirmada.' },
+  { state: 'em_espera', title: 'Lista de espera', emptyText: 'Ninguém está aguardando uma vaga.' },
+  { state: 'cancelada', title: 'Inscrições canceladas', emptyText: 'Nenhuma inscrição cancelada.' },
+  { state: 'encerrada', title: 'Solicitações encerradas', emptyText: 'Nenhuma solicitação encerrada.' },
+];
+
+function rosterSection(group, result, route, query, pageKey) {
+  const { pagina, limite, total } = result.paginacao;
+  const waiting = group.state === 'em_espera';
+  const rows = result.dados.map((item, index) => '<tr>' +
+    (waiting ? '<td>' + ((pagina - 1) * limite + index + 1) + 'º</td>' : '') +
+    '<td>' + e(item.aluno.nome) + '</td><td class="identifier">' + e(item.aluno.id) +
+    '</td><td>' + e(when(item.criado_em)) + '</td></tr>').join('');
+  const label = 'grupo-' + group.state;
+  return '<section aria-labelledby="' + label + '"><div class="section-heading"><h2 id="' + label + '">' +
+    group.title + ' (' + total + ')</h2></div>' +
+    (rows ? '<div class="table-wrap"><table aria-labelledby="' + label + '"><thead><tr>' +
+      (waiting ? '<th scope="col">Posição na fila</th>' : '') +
+      '<th scope="col">Aluno</th><th scope="col">ID do aluno</th><th scope="col">Solicitação</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="muted">' + group.emptyText + '</p>') +
+    (total > limite ? pager(result.paginacao, route, query, pageKey) : '') + '</section>';
+}
+
 export async function rosterView({ params, query, signal }) {
   const [eventId, activityId] = params;
   const endpoint = '/organizador/eventos/' + eventId + '/atividades/' + activityId;
-  const state = query.get('estado') || 'confirmada';
+  const state = query.get('estado') || 'todas';
   const historical = query.get('historico') === '1';
-  const result = await api(endpoint + '/inscricoes?' + new URLSearchParams({
-    estado: state, pagina: query.get('pagina') || '1',
-  }), { signal });
-  // A lista continua acessível no histórico mesmo se a atividade já tiver sido excluída.
+  const groups = state === 'todas' ? rosterGroups : rosterGroups.filter(group => group.state === state);
+  if (!groups.length) throw new Error('Situação de inscrição inválida.');
+  const sections = await Promise.all(groups.map(async group => {
+    const pageKey = state === 'todas' ? 'pagina_' + group.state : 'pagina';
+    const result = await api(endpoint + '/inscricoes?' + new URLSearchParams({
+      estado: group.state, pagina: query.get(pageKey) || '1',
+    }), { signal });
+    if (state === 'todas' && !result.paginacao.total && ['cancelada', 'encerrada'].includes(group.state)) return '';
+    return rosterSection(group, result, endpoint + '/inscritos', query, pageKey);
+  }));
   return {
     title: 'Inscritos e lista de espera',
     html: back((historical ? '/organizador/historico/eventos/' : '/organizador/eventos/') + eventId,
       historical ? 'Voltar ao histórico do evento' : 'Voltar ao evento') +
-      heading('Inscritos e lista de espera', state === 'em_espera' ? 'Solicitações em ordem de chegada.' : 'Participantes da atividade selecionada.') +
-      stateFilter(state, 'owner') +
-      (result.dados.length ? '<div class="table-wrap"><table><thead><tr><th scope="col">Aluno</th><th scope="col">ID do aluno</th><th scope="col">Situação</th><th scope="col">Solicitação</th></tr></thead><tbody>' +
-        result.dados.map((item) => '<tr><td>' + e(item.aluno.nome) + '</td><td class="identifier">' + e(item.aluno.id) +
-          '</td><td>' + badge(item.estado) + '</td><td>' + e(when(item.criado_em)) + '</td></tr>').join('') +
-        '</tbody></table></div>' : '<div style="margin-top:1rem">' + empty('Nenhuma inscrição nesta situação', 'As inscrições serão exibidas nesta lista conforme forem registradas.') + '</div>') +
-      pager(result.paginacao, endpoint + '/inscritos', { estado: state, ...(historical ? { historico: '1' } : {}) }),
+      heading('Inscritos e lista de espera', 'Participantes da atividade selecionada.') +
+      stateFilter(state, 'owner') + sections.join(''),
   };
 }

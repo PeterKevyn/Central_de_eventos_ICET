@@ -72,11 +72,25 @@ test('cadastro, sessões, autorização administrativa e ativação por e-mail',
     });
     assert.equal(authorization.status, 201);
     assert.equal(authorization.body.dados.email, 'organizador@example.com');
+    const adminList = '/admin/organizadores';
+    const organizerEmail = 'organizador@example.com';
+    const revokePath = adminList + '/' + encodeURIComponent(organizerEmail);
+    const list = cookie => request(adminList, { cookie });
+    const revoke = cookie => request(revokePath, { method: 'DELETE', cookie });
+    assert.equal((await list(adminCookie)).body.dados[0].status, 'pendente');
+    await createAdmin(database, { nome: 'Segunda admin', email: 'segunda@example.com', senha: password });
+    const secondAdmin = await login('segunda@example.com');
+    assert.deepEqual((await list(secondAdmin)).body.dados, []);
+    assert.equal((await revoke(secondAdmin)).status, 404);
+    assert.equal((await revoke(adminCookie)).status, 204);
+    assert.deepEqual((await list(adminCookie)).body.dados, []);
+    const reauthorized = await request(adminList, { method: 'POST', cookie: adminCookie, body: { email: organizerEmail } });
+    assert.equal(reauthorized.status, 201);
     const duplicateAuthorization = await request('/admin/organizadores', {
       method: 'POST', cookie: adminCookie, body: { email: 'organizador@example.com' },
     });
     assert.equal(duplicateAuthorization.status, 200);
-    assert.equal(duplicateAuthorization.body.dados.autorizado_em, authorization.body.dados.autorizado_em);
+    assert.equal(duplicateAuthorization.body.dados.autorizado_em, reauthorized.body.dados.autorizado_em);
     assert.equal((await request('/admin/organizadores', {
       method: 'POST', cookie: adminCookie, body: { email: 'admin@example.com' },
     })).status, 409);
@@ -152,13 +166,21 @@ test('cadastro, sessões, autorização administrativa e ativação por e-mail',
     assert.ok(confirmations.every((response) => [204, 401, 403, 422].includes(response.status)));
     assert.equal((await request('/auth/me', { cookie: studentCookie })).status, 401);
     assert.equal((await request('/auth/me', { cookie: secondCookie })).status, 401);
+    assert.equal((await list(adminCookie)).body.dados[0].status, 'ativada');
     const organizerCookie = await login('organizador@example.com');
     assert.equal((await request('/auth/me', { cookie: organizerCookie })).body.dados.perfil, 'organizador');
     assert.equal((await request('/admin/organizadores', {
       method: 'POST', cookie: organizerCookie, body: { email: 'terceiro@example.com' },
     })).status, 403);
-    assert.equal((await request('/auth/logout', { method: 'POST', cookie: organizerCookie })).status, 204);
+    assert.equal((await list(organizerCookie)).status, 403);
+    assert.equal((await revoke(organizerCookie)).status, 403);
+    assert.equal((await revoke(adminCookie)).status, 204);
     assert.equal((await request('/auth/me', { cookie: organizerCookie })).status, 401);
+    const revokedCookie = await login(organizerEmail);
+    const afterRevocation = (await request('/auth/me', { cookie: revokedCookie })).body.dados;
+    assert.equal(afterRevocation.perfil, 'aluno');
+    assert.equal(afterRevocation.ativacao_organizador_disponivel, false);
+    assert.equal((await request('/organizador/eventos', { cookie: revokedCookie })).status, 403);
     assert.equal((await request('/auth/logout', { method: 'POST', cookie: organizerCookie })).status, 204);
     await assert.rejects(createAdmin(database, {
       nome: 'Outro admin', email: 'organizador@example.com', senha: password,

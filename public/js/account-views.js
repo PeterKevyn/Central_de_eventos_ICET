@@ -1,4 +1,5 @@
-import { heading, escape as e, link, labels } from './ui.js';
+import { api } from './api.js';
+import { heading, escape as e, link, labels, when, pager } from './ui.js';
 
 const feedback = '<p class="form-feedback" role="alert" tabindex="-1"></p>';
 
@@ -47,12 +48,23 @@ export function accountView({ user }) {
   };
 }
 
-export function adminView() {
+export async function adminView({ query, signal }) {
+  const page = query.get('pagina') || '1';
+  const { dados, paginacao } = await api('/admin/organizadores?pagina=' + encodeURIComponent(page), { signal });
+  const list = dados.map((item) =>
+    '<li class="card"><strong>' + e(item.email) + '</strong><p>' +
+    (item.status === 'ativada' ? 'Ativada' : 'Pendente de ativação') + ' · ' + e(when(item.autorizado_em)) +
+    '</p><button type="button" class="button danger" data-action="revoke-authorization" data-email="' +
+    e(item.email) + '" aria-label="Revogar autorização de ' + e(item.email) + '">Revogar autorização</button></li>'
+  ).join('');
+
   return {
     title: 'Administração',
     html: heading('Autorizar organizador', 'Informe o e-mail da pessoa que poderá gerenciar eventos.', 'Administração') +
       '<section class="panel form-panel"><form data-form="authorize"><label>E-mail do organizador<input name="email" type="email" required maxlength="254" autocomplete="off"></label>' +
       '<p class="hint">A pessoa poderá ativar o perfil na própria conta, após confirmar o e-mail.</p>' + feedback +
-      '<button class="button" type="submit">Autorizar e-mail</button></form><div id="authorization-result" role="status"></div></section>',
+      '<button class="button" type="submit">Autorizar e-mail</button></form></section>' +
+      '<section class="panel"><h2>E-mails que autorizei</h2>' + (list ? '<ul class="list-stack">' + list + '</ul>' :
+        '<p>Nenhuma autorização nesta página.</p>') + pager(paginacao, '/admin') + '</section>',
   };
 }

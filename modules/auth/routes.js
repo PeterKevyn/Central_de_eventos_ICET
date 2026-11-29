@@ -1,7 +1,8 @@
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const { createAccess } = require('./access');
-const { authorizeOrganizer } = require('../admin/service');
+const { pagination } = require('../eventos/validation');
+const { authorizeOrganizer, listAuthorizations, revokeAuthorization } = require('../admin/service');
 const { HttpError, asyncRoute, validateBody, normalizeEmail } = require('../../utils/http');
 
 function createAuthRouter(database, auth, config) {
@@ -41,6 +42,13 @@ function createAuthRouter(database, auth, config) {
   }));
   router.get('/auth/me', authenticated, asyncRoute(async (req, res) => {
     res.json({ dados: await auth.me(req.user) });
+  }));
+  router.get('/admin/organizadores', authenticated, profile('admin'), asyncRoute(async (req, res) => {
+    res.json(await listAuthorizations(database, req.user.id, pagination(req.query, false)));
+  }));
+  router.delete('/admin/organizadores/:email', authenticated, profile('admin'), asyncRoute(async (req, res) => {
+    await revokeAuthorization(database, normalizeEmail(req.params.email), req.user.id);
+    res.sendStatus(204);
   }));
   router.post('/admin/organizadores', authenticated, profile('admin'), asyncRoute(async (req, res) => {
     validateBody(req.body, ['email']);

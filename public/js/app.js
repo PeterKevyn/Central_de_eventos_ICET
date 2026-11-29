@@ -167,6 +167,14 @@ document.addEventListener('click', async (event) => {
       currentUser = null;
       navigate('/eventos');
       showNotice('Você saiu da conta.');
+    } else if (action === 'revoke-authorization') {
+      const email = button.dataset.email;
+      const answer = await confirmAction('Revogar autorização?', 'Remover a autorização de ' + email +
+        '? Se o perfil já estiver ativo, a conta voltará a ser de aluno e suas sessões serão encerradas.', false, 'Revogar autorização');
+      if (!answer) return;
+      await api('/admin/organizadores/' + encodeURIComponent(email), { method: 'DELETE' });
+      navigate('/admin');
+      showNotice('Autorização revogada para ' + email + '.');
     } else if (action === 'send-code') {
       await api('/auth/organizador/solicitar-verificacao', { method: 'POST' });
       await refreshUser();
@@ -229,9 +237,9 @@ document.addEventListener('submit', async (event) => {
       showNotice('Conta criada. Entre com seu e-mail e senha.');
     } else if (form.dataset.form === 'authorize') {
       const result = await api('/admin/organizadores', { method: 'POST', body: { email: body.email } });
-      document.querySelector('#authorization-result').innerHTML = '<p class="notice" style="margin-top:1.5rem">E-mail ' +
-        e(result.dados.email) + (result.dados.status === 'ativada' ? ' já possui autorização ativada.' : ' autorizado. O titular pode ativar o acesso na própria conta.') + '</p>';
-      form.reset();
+      navigate('/admin');
+      showNotice('E-mail ' + result.dados.email + (result.dados.status === 'ativada'
+        ? ' já possui autorização ativada.' : ' autorizado. O titular pode ativar o acesso na própria conta.'));
     } else if (form.dataset.form === 'activate') {
       await api('/auth/organizador/confirmar-email', { method: 'POST', body: { token: body.token.trim() } });
       currentUser = null;
@@ -256,7 +264,9 @@ document.addEventListener('change', (event) => {
     showNotice('');
     const [path, search = ''] = location.hash.slice(1).split('?');
     const params = new URLSearchParams(search);
-    params.delete('pagina');
+    for (const key of [...params.keys()]) {
+      if (key === 'pagina' || key.startsWith('pagina_')) params.delete(key);
+    }
     if (event.target.value) params.set(event.target.dataset.filter, event.target.value);
     else params.delete(event.target.dataset.filter);
     navigate(path + (params.size ? '?' + params.toString() : ''));
