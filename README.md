@@ -2,6 +2,10 @@
 
 A Central reúne a programação dos eventos do ICET. Alunos podem consultar atividades, fazer inscrições e acompanhar sua posição na fila de espera. Organizadores podem publicar eventos, gerenciar atividades e consultar as listas de inscritos.
 
+# Relatorio tecnico:
+
+[Central de Eventos ICET - Relatório Técnico (1).pdf](https://github.com/PeterKevyn/Central_de_eventos_ICET/blob/main/Central%20de%20Eventos%20ICET%20-%20Relat%C3%B3rio%20T%C3%A9cnico%20(1).pdf)
+
 ## Primeira configuração
 
 Use Node.js 20.9.0 ou superior, npm e PostgreSQL. Os comandos abaixo usam PowerShell e devem ser executados na pasta que contém o `package.json`.
